@@ -1,0 +1,60 @@
+package com.ticketbooking.backend.controller;
+
+import com.ticketbooking.backend.dto.EventRequest;
+import com.ticketbooking.backend.dto.EventResponse;
+import com.ticketbooking.backend.service.EventCatalogService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * REST endpoints for listing upcoming events and performing admin event CRUD operations.
+ */
+@RestController
+@RequestMapping("/api/events")
+public class EventController {
+
+    private final EventCatalogService eventCatalogService;
+
+    public EventController(EventCatalogService eventCatalogService) {
+        this.eventCatalogService = eventCatalogService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<EventResponse>> getUpcomingEvents() {
+        return ResponseEntity.ok(eventCatalogService.findUpcoming());
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<EventResponse> createEvent(@Valid @RequestBody EventRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(eventCatalogService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<EventResponse> updateEvent(
+            @PathVariable Long id,
+            @Valid @RequestBody EventRequest request
+    ) {
+        return ResponseEntity.ok(eventCatalogService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+        eventCatalogService.remove(id);
+        return ResponseEntity.noContent().build();
+    }
+}
