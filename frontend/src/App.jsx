@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import EventsPage from './pages/EventsPage.jsx';
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
 
 function AppRoutes() {
   const { isAuthenticated, isAdmin } = useAuth();
@@ -17,7 +18,7 @@ function AppRoutes() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <Routes>
           <Route path="/" element={<EventsPage />} />
-          <Route path="/bookings" element={<div className="text-slate-300">My Bookings</div>} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
           <Route
             path="/admin"
             element={isAdmin ? <div className="text-slate-300">Admin Panel</div> : <Navigate to="/" replace />}
