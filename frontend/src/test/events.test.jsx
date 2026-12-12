@@ -171,10 +171,10 @@ describe('Upcoming events, search filters, and booking', () => {
     const startedCard = screen.getByText('Started Show').closest('article');
 
     expect(within(soldOutCard).getByRole('button', { name: /book/i })).toBeDisabled();
-    expect(within(soldOutCard).getByText(/sold out/i)).toBeInTheDocument();
+    expect(within(soldOutCard).getByText('Sold Out')).toBeInTheDocument();
 
     expect(within(startedCard).getByRole('button', { name: /book/i })).toBeDisabled();
-    expect(within(startedCard).getByText(/started/i)).toBeInTheDocument();
+    expect(within(startedCard).getByText('Started')).toBeInTheDocument();
 
     const ticketInput = within(rockCard).getByLabelText(/tickets/i);
     await user.clear(ticketInput);
