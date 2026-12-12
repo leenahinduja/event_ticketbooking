@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
@@ -129,11 +130,12 @@ public class EventCatalogService {
             throw new DuplicateResourceException("An event with code '" + code + "' already exists");
         }
         Integer existingSeats = event.getSeatsAvailable();
-        eventMapper.applyRequest(event, req);
-        // Preserve live seat inventory once bookings exist so concurrent updates cannot overwrite booked seats.
-        if (bookingRepository.existsByEventId(id)) {
-            event.setSeatsAvailable(existingSeats);
+        if (bookingRepository.existsByEventId(id) && !Objects.equals(existingSeats, req.seatsAvailable())) {
+            throw new ConflictException(
+                    "Cannot change seatsAvailable for an event with existing bookings; use the add-seats endpoint instead"
+            );
         }
+        eventMapper.applyRequest(event, req);
         return eventMapper.toDto(eventRepository.save(event));
     }
 
