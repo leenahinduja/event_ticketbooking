@@ -1,5 +1,6 @@
 package com.ticketbooking.backend.controller;
 
+import com.ticketbooking.backend.dto.AddSeatsRequest;
 import com.ticketbooking.backend.dto.EventRequest;
 import com.ticketbooking.backend.dto.EventResponse;
 import com.ticketbooking.backend.service.EventCatalogService;
@@ -75,5 +76,14 @@ public class EventController {
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         eventCatalogService.remove(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/add-seats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<EventResponse> addSeats(
+            @PathVariable Long id,
+            @Valid @RequestBody AddSeatsRequest request
+    ) {
+        return ResponseEntity.ok(eventCatalogService.addSeats(id, request.seats()));
     }
 }
