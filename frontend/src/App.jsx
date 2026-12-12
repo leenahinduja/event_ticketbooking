@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import AdminEventsPage from './pages/AdminEventsPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import EventsPage from './pages/EventsPage.jsx';
 import MyBookingsPage from './pages/MyBookingsPage.jsx';
@@ -21,7 +22,7 @@ function AppRoutes() {
           <Route path="/bookings" element={<MyBookingsPage />} />
           <Route
             path="/admin"
-            element={isAdmin ? <div className="text-slate-300">Admin Panel</div> : <Navigate to="/" replace />}
+            element={isAdmin ? <AdminEventsPage /> : <Navigate to="/" replace />}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
