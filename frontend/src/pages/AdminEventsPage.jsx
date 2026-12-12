@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, PlusCircle, Trash2 } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
+import { AlertBanner, StatePanel } from '../components/Feedback.jsx';
+import { EVENT_CATEGORIES, formatDateTime, formatPrice, toIsoDateTime } from '../utils/format.js';
 
 const EMPTY_FORM = {
   eventCode: '',
@@ -12,16 +14,9 @@ const EMPTY_FORM = {
   seatsAvailable: '',
 };
 
-const CATEGORIES = ['concert', 'conference', 'theatre', 'sports', 'comedy', 'festival'];
-
 function toDateTimeInput(value) {
   if (!value) return '';
   return value.slice(0, 16);
-}
-
-function toIsoDateTime(value) {
-  if (!value) return '';
-  return value.length === 16 ? `${value}:00` : value;
 }
 
 export default function AdminEventsPage() {
@@ -177,23 +172,8 @@ export default function AdminEventsPage() {
         </p>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-        >
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
-        >
-          {success}
-        </div>
-      )}
+      <AlertBanner type="error" message={error} />
+      <AlertBanner type="success" message={success} />
 
       <form
         onSubmit={handleFormSubmit}
@@ -270,7 +250,7 @@ export default function AdminEventsPage() {
               onChange={(e) => updateField('category', e.target.value)}
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
             >
-              {CATEGORIES.map((cat) => (
+              {EVENT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat.charAt(0).toUpperCase() + cat.slice(1)}
                 </option>
@@ -351,13 +331,9 @@ export default function AdminEventsPage() {
       </form>
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-          Loading events...
-        </div>
+        <StatePanel message="Loading events..." />
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-          No upcoming events to manage yet.
-        </div>
+        <StatePanel message="No upcoming events to manage yet." />
       ) : (
         <div className="space-y-4">
           {events.map((event) => {
@@ -377,12 +353,8 @@ export default function AdminEventsPage() {
                   </div>
                   <h3 className="text-lg font-bold text-white">{event.name}</h3>
                   <p className="text-sm text-slate-300">
-                    {event.venue} ·{' '}
-                    {new Date(event.eventDateTime).toLocaleString(undefined, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}{' '}
-                    · ₹{Number(event.ticketPrice).toFixed(2)} ·{' '}
+                    {event.venue} · {formatDateTime(event.eventDateTime)} ·{' '}
+                    {formatPrice(event.ticketPrice)} ·{' '}
                     <span className="font-semibold text-emerald-400">{event.seatsAvailable} seats</span>
                   </p>
                 </div>

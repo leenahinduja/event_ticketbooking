@@ -1,6 +1,5 @@
 import { Search, RotateCcw } from 'lucide-react';
-
-const CATEGORIES = ['', 'concert', 'conference', 'theatre', 'sports', 'comedy', 'festival'];
+import { EVENT_CATEGORIES } from '../utils/format.js';
 
 export default function EventFilters({ filters, onChange, onSubmit, onReset, loading }) {
   function updateField(field, value) {
@@ -52,7 +51,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset, loa
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
           >
             <option value="">All Categories</option>
-            {CATEGORIES.filter(Boolean).map((cat) => (
+            {EVENT_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat.charAt(0).toUpperCase() + cat.slice(1)}
               </option>

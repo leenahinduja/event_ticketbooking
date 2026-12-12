@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import EventCard from '../components/EventCard.jsx';
 import EventFilters from '../components/EventFilters.jsx';
+import { AlertBanner, StatePanel } from '../components/Feedback.jsx';
+import { formatPrice, toIsoDateTime } from '../utils/format.js';
 
 const EMPTY_FILTERS = {
   name: '',
@@ -12,11 +14,6 @@ const EMPTY_FILTERS = {
   minPrice: '',
   maxPrice: '',
 };
-
-function normalizeDateTimeParam(value) {
-  if (!value) return '';
-  return value.length === 16 ? `${value}:00` : value;
-}
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -34,8 +31,8 @@ export default function EventsPage() {
       if (activeFilters.name.trim()) params.set('name', activeFilters.name.trim());
       if (activeFilters.venue.trim()) params.set('venue', activeFilters.venue.trim());
       if (activeFilters.category) params.set('category', activeFilters.category);
-      if (activeFilters.from) params.set('from', normalizeDateTimeParam(activeFilters.from));
-      if (activeFilters.to) params.set('to', normalizeDateTimeParam(activeFilters.to));
+      if (activeFilters.from) params.set('from', toIsoDateTime(activeFilters.from));
+      if (activeFilters.to) params.set('to', toIsoDateTime(activeFilters.to));
       if (activeFilters.minPrice !== '') params.set('minPrice', activeFilters.minPrice);
       if (activeFilters.maxPrice !== '') params.set('maxPrice', activeFilters.maxPrice);
 
@@ -89,7 +86,7 @@ export default function EventsPage() {
         )
       );
       setSuccess(
-        `Booked ${booking.tickets} ticket(s) for ${event.name}! Total: ₹${Number(booking.totalPrice).toFixed(2)}`
+        `Booked ${booking.tickets} ticket(s) for ${event.name}! Total: ${formatPrice(booking.totalPrice)}`
       );
     } catch (err) {
       setError(err.message || 'Could not complete booking');
@@ -115,32 +112,13 @@ export default function EventsPage() {
         loading={loading}
       />
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-        >
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
-        >
-          {success}
-        </div>
-      )}
+      <AlertBanner type="error" message={error} />
+      <AlertBanner type="success" message={success} />
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-          Loading events...
-        </div>
+        <StatePanel message="Loading events..." />
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-          No upcoming events match your search.
-        </div>
+        <StatePanel message="No upcoming events match your search." />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (

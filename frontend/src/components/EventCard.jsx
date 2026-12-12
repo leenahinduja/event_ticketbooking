@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Calendar, MapPin, Tag, Users } from 'lucide-react';
+import { formatDateTime, formatPrice } from '../utils/format.js';
 
 export default function EventCard({ event, onBook, bookingId }) {
   const [tickets, setTickets] = useState('1');
@@ -9,10 +10,7 @@ export default function EventCard({ event, onBook, bookingId }) {
   const isUnavailable = isStarted || isSoldOut;
   const isBookingThis = bookingId === event.id;
 
-  const formattedDate = new Date(event.eventDateTime).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const formattedDate = formatDateTime(event.eventDateTime);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -63,7 +61,7 @@ export default function EventCard({ event, onBook, bookingId }) {
       <div className="mt-5 border-t border-slate-800 pt-4">
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-xs uppercase tracking-wider text-slate-400">Ticket Price</span>
-          <span className="text-xl font-bold text-white">₹{Number(event.ticketPrice).toFixed(2)}</span>
+          <span className="text-xl font-bold text-white">{formatPrice(event.ticketPrice)}</span>
         </div>
 
         <form onSubmit={handleSubmit} className="flex items-end gap-2">

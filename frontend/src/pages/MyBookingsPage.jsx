@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Clock, MapPin, Ticket, XCircle } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
+import { AlertBanner, StatePanel } from '../components/Feedback.jsx';
+import { formatDateTime, formatPrice } from '../utils/format.js';
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
@@ -54,32 +56,13 @@ export default function MyBookingsPage() {
         </p>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-        >
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
-        >
-          {success}
-        </div>
-      )}
+      <AlertBanner type="error" message={error} />
+      <AlertBanner type="success" message={success} />
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-          Loading your bookings...
-        </div>
+        <StatePanel message="Loading your bookings..." />
       ) : bookings.length === 0 ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-          No bookings yet. Browse upcoming events to book your first ticket!
-        </div>
+        <StatePanel message="No bookings yet. Browse upcoming events to book your first ticket!" />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {bookings.map((booking) => {
@@ -115,29 +98,17 @@ export default function MyBookingsPage() {
                     </p>
                     <p className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
-                      <span>
-                        Event:{' '}
-                        {new Date(booking.eventDateTime).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
-                      </span>
+                      <span>Event: {formatDateTime(booking.eventDateTime)}</span>
                     </p>
                     <p className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-slate-400 shrink-0" />
-                      <span>
-                        Booked:{' '}
-                        {new Date(booking.bookedAt).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
-                      </span>
+                      <span>Booked: {formatDateTime(booking.bookedAt)}</span>
                     </p>
                     <p className="flex items-center gap-2">
                       <Ticket className="h-4 w-4 text-slate-400 shrink-0" />
                       <span>
                         {booking.tickets} ticket(s) —{' '}
-                        <strong className="text-white">₹{Number(booking.totalPrice).toFixed(2)}</strong>
+                        <strong className="text-white">{formatPrice(booking.totalPrice)}</strong>
                       </span>
                     </p>
                   </div>

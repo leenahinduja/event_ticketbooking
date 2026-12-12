@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Ticket } from 'lucide-react';
+import { AlertBanner } from '../components/Feedback.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function AuthPage() {
@@ -50,14 +51,9 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-          >
-            {error}
-          </div>
-        )}
+        <div className="mb-4">
+          <AlertBanner type="error" message={error} />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {isRegister && (
