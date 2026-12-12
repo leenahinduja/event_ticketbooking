@@ -405,19 +405,80 @@ class BookingIntegrationTest {
                 };
 
                 List<Future<Integer>> futures = executor.invokeAll(List.of(bookTask, updateTask));
-                assertThat(futures.get(0).get()).isEqualTo(201);
-                assertThat(futures.get(1).get()).isEqualTo(200);
+                int bookStatus = futures.get(0).get();
+                int updateStatus = futures.get(1).get();
+                assertThat(bookStatus).isEqualTo(201);
+                assertThat(updateStatus).isIn(200, 409);
 
                 assertThat(getSeatsAvailable(eventId)).isEqualTo(7);
                 Map<String, Object> row = jdbcTemplate.queryForMap(
                         "SELECT name, ticket_price FROM events WHERE id = ?", eventId);
-                assertThat(row.get("name")).isEqualTo("Updated Show");
-                assertThat((BigDecimal) row.get("ticket_price")).isEqualByComparingTo("150.00");
+                if (updateStatus == 200) {
+                    assertThat(row.get("name")).isEqualTo("Updated Show");
+                    assertThat((BigDecimal) row.get("ticket_price")).isEqualByComparingTo("150.00");
+                } else {
+                    assertThat(row.get("name")).isEqualTo("Original Show");
+                    assertThat((BigDecimal) row.get("ticket_price")).isEqualByComparingTo("100.00");
+                }
                 assertThat(countBookingsForEvent(eventId)).isEqualTo(1);
             }
         } finally {
             executor.shutdownNow();
         }
+    }
+
+    @Test
+    void updateEvent_whenEventHasBookings_shouldRejectChangedSeatsWith409AndSaveNothing_whileAllowingUnchangedSeats() throws Exception {
+        long eventId = createFutureEvent("EVT-SEAT-LOCK", "Before Update", new BigDecimal("200.00"), 10);
+        bookAndReturnId(eventId, userToken, 3);
+        assertThat(getSeatsAvailable(eventId)).isEqualTo(7);
+
+        String changedSeatsBody = objectMapper.writeValueAsString(Map.of(
+                "eventCode", "EVT-SEAT-LOCK",
+                "name", "Should Not Save",
+                "venue", "Changed Venue",
+                "category", "theatre",
+                "eventDateTime", LocalDateTime.now().plusDays(12).withNano(0).format(ISO_FORMAT),
+                "ticketPrice", new BigDecimal("999.00"),
+                "seatsAvailable", 15
+        ));
+
+        MvcResult conflictResult = mockMvc.perform(put("/api/events/" + eventId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(changedSeatsBody))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andReturn();
+
+        String errorMessage = objectMapper.readTree(conflictResult.getResponse().getContentAsString())
+                .get("message").asString().toLowerCase();
+        assertThat(errorMessage).contains("add-seats");
+
+        Map<String, Object> unchangedRow = jdbcTemplate.queryForMap(
+                "SELECT name, venue, ticket_price, seats_available FROM events WHERE id = ?", eventId);
+        assertThat(unchangedRow.get("name")).isEqualTo("Before Update");
+        assertThat(unchangedRow.get("venue")).isEqualTo("Main Hall");
+        assertThat((BigDecimal) unchangedRow.get("ticket_price")).isEqualByComparingTo("200.00");
+        assertThat(unchangedRow.get("seats_available")).isEqualTo(7);
+
+        String sameSeatsBody = objectMapper.writeValueAsString(Map.of(
+                "eventCode", "EVT-SEAT-LOCK",
+                "name", "Updated Details",
+                "venue", "Updated Venue",
+                "category", "concert",
+                "eventDateTime", LocalDateTime.now().plusDays(12).withNano(0).format(ISO_FORMAT),
+                "ticketPrice", new BigDecimal("250.00"),
+                "seatsAvailable", 7
+        ));
+
+        mockMvc.perform(put("/api/events/" + eventId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(sameSeatsBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Updated Details"))
+                .andExpect(jsonPath("$.seatsAvailable").value(7));
     }
 
     private String registerAndGetToken(String name, String email, String password) throws Exception {
