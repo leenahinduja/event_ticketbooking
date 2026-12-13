@@ -292,13 +292,17 @@ All category photos in `frontend/public/images/` are free-licence assets from Wi
 - **Claude** helped me plan, wrote the initial `schema.sql` and most prompts, and helped review reports.
 
 ### What I Did Not Delegate
-- *(Add the decisions, database setup, manual testing, and reviews you owned.)*
+- Defined the feature roadmap, business rules from the specification PDF, UI changes, and strict TDD workflow constraints (separate `test:` and `feat:` commits, no schema changes, no hardcoded secrets).
+- Set up the local MySQL databases (`ticket_booking` and `ticket_booking_test`), environment variables (`DB_PASSWORD`, `JWT_SECRET`), and IDE execution.
+- Performed manual end-to-end testing in the browser, captured the application screenshots, and reviewed every test report, diff, and commit history.
 
 ### Where the AI Was Wrong and How I Caught It
-- *(Add any real issues you caught during manual testing and how you verified them.)*
+- **Silent seat ignore on admin updates**: Early `PUT /api/events/{id}` implementation silently ignored changes to `seatsAvailable` once an event had bookings instead of rejecting them; caught before Phase 3 and fixed via TDD to return `409 Conflict` with instructions to use `/add-seats`.
+- **Booking redirecting back to login (`401` on `/error`)**: Caught during live browser testing when clicking **Book** logged the user out. Investigating the running IntelliJ build and HTTP responses showed `@PathVariable`/`@RequestParam` needed explicit names when compiled without `-parameters`, and Spring Security turned Tomcat `/error` forwards into `401`; verified and fixed with a real Tomcat HTTP integration test (`BookingHttpIntegrationTest`).
+- **Dark-mode & responsive UI issues**: Caught invisible date picker icons on the dark background, inaccurate empty-list messaging when no filters were active (`"No upcoming events yet"`), and Budget Finder inputs/buttons wrapping cleanly at narrower widths during manual UI inspection.
 
 ### Reflection
-- *(Add your personal reflection here.)*
+Strict Red-Green-Refactor TDD, pessimistic locking concurrency tests, and real HTTP integration tests caught edge cases (like fractional ticket counts and Tomcat `/error` `401` masking) early, while keeping every API and UI rule backed by automated checks. At the same time, running the app manually in the browser remained essential for catching layout issues, theme contrast details, and IDE compiler differences—going forward, adding explicit parameter names and real servlet error-dispatch tests from the start will avoid those pitfalls earlier.
 
 All AI-assisted commits include `Co-authored-by` trailers.
 
