@@ -101,7 +101,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset, loa
             type="datetime-local"
             value={filters.from}
             onChange={(e) => updateField('from', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className="scheme-dark w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
           />
         </div>
 
@@ -114,7 +114,7 @@ export default function EventFilters({ filters, onChange, onSubmit, onReset, loa
             type="datetime-local"
             value={filters.to}
             onChange={(e) => updateField('to', e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className="scheme-dark w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
           />
         </div>
 

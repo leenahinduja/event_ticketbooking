@@ -45,3 +45,25 @@ export function formatCountdown(eventDateTime, now = new Date()) {
     ? `Starts in ${pluralize(hours, 'hour')} ${pluralize(minutes, 'minute')}`
     : `Starts in ${pluralize(hours, 'hour')}`;
 }
+
+const CATEGORY_IMAGE_MAP = {
+  concert: '/images/concert.jpg',
+  conference: '/images/conference.jpg',
+  sports: '/images/sports.jpg',
+  theatre: '/images/theatre.jpg',
+};
+
+export const FALLBACK_EVENT_IMAGE = '/images/fallback.svg';
+
+export function getCategoryImage(category) {
+  if (!category) return FALLBACK_EVENT_IMAGE;
+  return CATEGORY_IMAGE_MAP[category.toLowerCase()] || FALLBACK_EVENT_IMAGE;
+}
+
+export function getDateBadgeParts(value) {
+  const date = new Date(value);
+  return {
+    month: date.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
+    day: String(date.getDate()),
+  };
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, Flame, MapPin, Sparkles } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
+import BookingConfirmModal from '../components/BookingConfirmModal.jsx';
 import BudgetFinder from '../components/BudgetFinder.jsx';
 import EventCard from '../components/EventCard.jsx';
 import EventFilters from '../components/EventFilters.jsx';
@@ -29,6 +30,7 @@ export default function EventsPage() {
   const [activeBudget, setActiveBudget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [bookingId, setBookingId] = useState(null);
+  const [pendingBooking, setPendingBooking] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -113,14 +115,21 @@ export default function EventsPage() {
     loadEvents(filters);
   }
 
-  async function handleBook(event, tickets) {
+  function handleRequestBook(event, tickets) {
     setError('');
     setSuccess('');
     if (!Number.isInteger(tickets) || tickets < 1) {
       setError('Tickets must be a whole number of at least 1.');
       return;
     }
+    setPendingBooking({ event, tickets });
+  }
 
+  async function handleConfirmBooking() {
+    if (!pendingBooking) return;
+    const { event, tickets } = pendingBooking;
+    setError('');
+    setSuccess('');
     setBookingId(event.id);
     try {
       const booking = await apiRequest(`/api/events/${event.id}/book`, {
@@ -137,8 +146,10 @@ export default function EventsPage() {
       setSuccess(
         `Booked ${booking.tickets} ticket(s) for ${event.name}! Total: ${formatPrice(booking.totalPrice)}`
       );
+      setPendingBooking(null);
     } catch (err) {
       setError(err.message || 'Could not complete booking');
+      setPendingBooking(null);
     } finally {
       setBookingId(null);
     }
@@ -332,7 +343,9 @@ export default function EventsPage() {
           message={
             activeBudget
               ? 'No upcoming events fit your budget and group size.'
-              : 'No upcoming events match your search.'
+              : hasActiveSearch || selectedCategory || collectionTab !== 'all'
+                ? 'No upcoming events match your search.'
+                : 'No upcoming events yet'
           }
         />
       ) : (
@@ -346,7 +359,7 @@ export default function EventsPage() {
               <EventCard
                 key={event.id}
                 event={event}
-                onBook={handleBook}
+                onBook={handleRequestBook}
                 bookingId={bookingId}
                 initialTickets={activeBudget ? activeBudget.people : 1}
                 budgetSummary={budgetSummary}
@@ -355,6 +368,13 @@ export default function EventsPage() {
           })}
         </div>
       )}
+
+      <BookingConfirmModal
+        bookingDraft={pendingBooking}
+        submitting={bookingId !== null}
+        onConfirm={handleConfirmBooking}
+        onCancel={() => setPendingBooking(null)}
+      />
     </section>
   );
 }
