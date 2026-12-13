@@ -70,26 +70,51 @@ class AuthControllerIntegrationTest {
     }
 
     @Test
-    void register_shouldNeverCreateAdminEvenIfRoleAdminIsProvided() throws Exception {
+    void register_shouldCreateAdminWhenAccountTypeAdminIsProvided() throws Exception {
         String body = objectMapper.writeValueAsString(Map.of(
-                "name", "Mallory",
-                "email", "mallory@example.com",
+                "name", "Admin Alice",
+                "email", "admin.alice@example.com",
                 "password", "Password123!",
-                "role", "ADMIN"
+                "accountType", "ADMIN"
         ));
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.user.role").value("USER"));
+                .andExpect(jsonPath("$.user.role").value("ADMIN"));
 
         String dbRole = jdbcTemplate.queryForObject(
                 "SELECT role FROM users WHERE email = ?",
                 String.class,
-                "mallory@example.com"
+                "admin.alice@example.com"
         );
-        assertThat(dbRole).isEqualTo("USER");
+        assertThat(dbRole).isEqualTo("ADMIN");
+    }
+
+    @Test
+    void login_shouldRejectWrongAccountTypeTab() throws Exception {
+        String registerBody = objectMapper.writeValueAsString(Map.of(
+                "name", "Admin Bob",
+                "email", "admin.bob@example.com",
+                "password", "SecretPass99!",
+                "accountType", "ADMIN"
+        ));
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerBody))
+                .andExpect(status().isCreated());
+
+        String wrongTabLogin = objectMapper.writeValueAsString(Map.of(
+                "email", "admin.bob@example.com",
+                "password", "SecretPass99!",
+                "accountType", "USER"
+        ));
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(wrongTabLogin))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test

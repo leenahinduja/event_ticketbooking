@@ -31,6 +31,8 @@ describe('Authentication flow', () => {
     );
 
     expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^user$/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /^admin$/i })).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /logout/i })).not.toBeInTheDocument();
   });
@@ -136,6 +138,85 @@ describe('Authentication flow', () => {
     await user.click(screen.getByRole('button', { name: /logout/i }));
 
     expect(await screen.findByRole('heading', { name: /sign in/i })).toBeInTheDocument();
+    expect(localStorage.getItem('stagepass_auth')).toBeNull();
+  });
+
+  it('registers on Admin tab with only name, email, password, routes to Admin Dashboard, and shows Admin badge', async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      if (String(url).endsWith('/api/auth/register')) {
+        return mockJsonResponse(201, {
+          token: 'jwt-admin-token',
+          user: { id: 9, name: 'Vikram', email: 'vikram@example.com', role: 'ADMIN' },
+        });
+      }
+      if (String(url).endsWith('/api/events')) {
+        return mockJsonResponse(200, []);
+      }
+      return mockJsonResponse(404, { message: 'Not found' });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    await user.click(screen.getByRole('tab', { name: /^admin$/i }));
+    expect(screen.queryByLabelText(/admin code/i)).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/full name/i), 'Vikram');
+    await user.type(screen.getByLabelText(/email/i), 'vikram@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Password123!');
+    await user.click(screen.getByRole('button', { name: /register/i }));
+
+    expect(await screen.findByRole('heading', { name: /admin/i })).toBeInTheDocument();
+    const header = screen.getByRole('banner');
+    expect(header).toHaveTextContent('Vikram');
+    expect(header).toHaveTextContent('Admin');
+
+    const regCall = fetchSpy.mock.calls.find(([u]) => String(u).endsWith('/api/auth/register'));
+    expect(JSON.parse(regCall[1].body)).toEqual({
+      name: 'Vikram',
+      email: 'vikram@example.com',
+      password: 'Password123!',
+      accountType: 'ADMIN',
+    });
+  });
+
+  it('shows error when signing in on the wrong tab and hides Admin badge for normal users', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
+      if (String(url).endsWith('/api/auth/login')) {
+        const parsed = JSON.parse(options.body);
+        if (parsed.accountType === 'USER') {
+          return mockJsonResponse(400, {
+            message: 'This account is registered as ADMIN. Please sign in on the Admin tab.',
+          });
+        }
+        return mockJsonResponse(200, {
+          token: 'jwt-user-token',
+          user: { id: 4, name: 'Neha', email: 'neha@example.com', role: 'USER' },
+        });
+      }
+      if (String(url).endsWith('/api/events')) {
+        return mockJsonResponse(200, []);
+      }
+      return mockJsonResponse(404, { message: 'Not found' });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByLabelText(/email/i), 'admin@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'SecretPass123!');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/admin tab/i);
     expect(localStorage.getItem('stagepass_auth')).toBeNull();
   });
 });
