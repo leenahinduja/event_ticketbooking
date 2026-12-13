@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Clock, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, Clock, Hourglass, MapPin, Ticket, XCircle } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { AlertBanner, StatePanel } from '../components/Feedback.jsx';
-import { formatDateTime, formatPrice } from '../utils/format.js';
+import { formatCountdown, formatDateTime, formatPrice } from '../utils/format.js';
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
+  const [now, setNow] = useState(() => new Date());
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -66,9 +72,9 @@ export default function MyBookingsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {bookings.map((booking) => {
-            const canCancel =
-              booking.status === 'CONFIRMED' && new Date(booking.eventDateTime) > new Date();
             const isConfirmed = booking.status === 'CONFIRMED';
+            const countdown = isConfirmed ? formatCountdown(booking.eventDateTime, now) : null;
+            const canCancel = isConfirmed && countdown !== null;
 
             return (
               <article
@@ -90,6 +96,13 @@ export default function MyBookingsPage() {
                   </div>
 
                   <h2 className="text-lg font-bold text-white">{booking.eventName}</h2>
+
+                  {countdown && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300 border border-indigo-500/30">
+                      <Hourglass className="h-3.5 w-3.5" />
+                      <span>{countdown}</span>
+                    </p>
+                  )}
 
                   <div className="mt-3 space-y-1.5 text-sm text-slate-300">
                     <p className="flex items-center gap-2">
