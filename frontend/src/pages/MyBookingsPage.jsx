@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Clock, Hourglass, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, Check, Clock, Hourglass, MapPin, Share2, Ticket, XCircle } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { AlertBanner, StatePanel } from '../components/Feedback.jsx';
 import { formatCountdown, formatDateTime, formatPrice } from '../utils/format.js';
@@ -8,6 +8,7 @@ export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
   const [now, setNow] = useState(() => new Date());
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -50,6 +51,26 @@ export default function MyBookingsPage() {
       setError(err.message || 'Could not cancel booking');
     } finally {
       setCancellingId(null);
+    }
+  }
+
+  async function handleInvite(booking) {
+    setError('');
+    setCopiedId(null);
+    const inviteMessage = `Join me at ${booking.eventName} at ${booking.venue} on ${formatDateTime(
+      booking.eventDateTime
+    )}!`;
+
+    if (!navigator?.clipboard?.writeText) {
+      setError('Could not copy invite message: clipboard is unavailable.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(inviteMessage);
+      setCopiedId(booking.id);
+    } catch {
+      setError('Could not copy invite message to clipboard.');
     }
   }
 
@@ -127,17 +148,36 @@ export default function MyBookingsPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 border-t border-slate-800 pt-4 flex items-center justify-between gap-3">
+                <div className="mt-5 border-t border-slate-800 pt-4 flex flex-wrap items-center justify-between gap-2">
                   {canCancel ? (
-                    <button
-                      type="button"
-                      disabled={cancellingId === booking.id}
-                      onClick={() => handleCancel(booking)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:opacity-60"
-                    >
-                      <XCircle className="h-4 w-4" />
-                      <span>{cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleInvite(booking)}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-4 py-2 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+                      >
+                        {copiedId === booking.id ? (
+                          <>
+                            <Check className="h-4 w-4 text-emerald-300" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Share2 className="h-4 w-4" />
+                            <span>Invite Friends</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={cancellingId === booking.id}
+                        onClick={() => handleCancel(booking)}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:opacity-60"
+                      >
+                        <XCircle className="h-4 w-4" />
+                        <span>{cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}</span>
+                      </button>
+                    </>
                   ) : (
                     <p className="text-xs text-slate-400">
                       {isConfirmed
