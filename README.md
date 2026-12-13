@@ -300,8 +300,6 @@ All category photos in `frontend/public/images/` are free-licence assets from Wi
 ### Reflection
 - *(Add your personal reflection here.)*
 
-All AI-assisted commits include `Co-authored-by` trailers.
-
 ---
 
 ## Live Demo
