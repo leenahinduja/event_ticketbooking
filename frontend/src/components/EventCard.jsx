@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendar, MapPin, Tag, Users } from 'lucide-react';
 import { formatDateTime, formatPrice } from '../utils/format.js';
 
-export default function EventCard({ event, onBook, bookingId }) {
-  const [tickets, setTickets] = useState('1');
+export default function EventCard({ event, onBook, bookingId, initialTickets = 1, budgetSummary = null }) {
+  const [tickets, setTickets] = useState(String(initialTickets));
+
+  useEffect(() => {
+    setTickets(String(initialTickets));
+  }, [initialTickets]);
 
   const isStarted = new Date(event.eventDateTime) <= new Date();
   const isSoldOut = event.seatsAvailable <= 0;
@@ -59,6 +63,17 @@ export default function EventCard({ event, onBook, bookingId }) {
       </div>
 
       <div className="mt-5 border-t border-slate-800 pt-4">
+        {budgetSummary && (
+          <div className="mb-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs space-y-0.5">
+            <p className="flex justify-between text-slate-200">
+              Total cost <strong className="text-white">{formatPrice(budgetSummary.totalCost)}</strong>
+            </p>
+            <p className="flex justify-between text-emerald-300">
+              Money left <strong>{formatPrice(budgetSummary.moneyLeft)}</strong>
+            </p>
+          </div>
+        )}
+
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-xs uppercase tracking-wider text-slate-400">Ticket Price</span>
           <span className="text-xl font-bold text-white">{formatPrice(event.ticketPrice)}</span>

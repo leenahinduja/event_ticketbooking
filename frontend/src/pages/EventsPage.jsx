@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../api/client.js';
+import BudgetFinder from '../components/BudgetFinder.jsx';
 import EventCard from '../components/EventCard.jsx';
 import EventFilters from '../components/EventFilters.jsx';
 import { AlertBanner, StatePanel } from '../components/Feedback.jsx';
@@ -15,9 +16,13 @@ const EMPTY_FILTERS = {
   maxPrice: '',
 };
 
+const EMPTY_BUDGET = { budget: '', people: '' };
+
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [budgetInput, setBudgetInput] = useState(EMPTY_BUDGET);
+  const [activeBudget, setActiveBudget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [bookingId, setBookingId] = useState(null);
   const [error, setError] = useState('');
@@ -55,14 +60,60 @@ export default function EventsPage() {
   function handleSearch(e) {
     e.preventDefault();
     setSuccess('');
+    setActiveBudget(null);
     loadEvents(filters);
   }
 
   function handleReset() {
     setFilters(EMPTY_FILTERS);
+    setActiveBudget(null);
     setSuccess('');
     loadEvents(EMPTY_FILTERS);
   }
+
+  async function handleBudgetSearch(e) {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    const rawBudget = budgetInput.budget.trim();
+    const parsedBudget = Number(rawBudget);
+    if (!rawBudget || !Number.isFinite(parsedBudget) || parsedBudget <= 0) {
+      setError('Total budget must be greater than 0.');
+      return;
+    }
+
+    const rawPeople = budgetInput.people.trim();
+    const parsedPeople = Number(rawPeople);
+    if (!/^\d+$/.test(rawPeople) || parsedPeople < 1) {
+      setError('Number of people must be a whole number of at least 1.');
+      return;
+    }
+
+    await loadEvents(EMPTY_FILTERS);
+    setActiveBudget({ budget: parsedBudget, people: parsedPeople });
+  }
+
+  function handleBudgetClear() {
+    setBudgetInput(EMPTY_BUDGET);
+    setActiveBudget(null);
+    setError('');
+    setSuccess('');
+    loadEvents(filters);
+  }
+
+  const displayedEvents = useMemo(() => {
+    if (!activeBudget) return events;
+    const now = new Date();
+    return events
+      .filter(
+        (ev) =>
+          new Date(ev.eventDateTime) > now &&
+          ev.seatsAvailable >= activeBudget.people &&
+          Number(ev.ticketPrice) * activeBudget.people <= activeBudget.budget
+      )
+      .sort((a, b) => Number(a.ticketPrice) - Number(b.ticketPrice));
+  }, [events, activeBudget]);
 
   async function handleBook(event, tickets) {
     setError('');
@@ -112,18 +163,45 @@ export default function EventsPage() {
         loading={loading}
       />
 
+      <BudgetFinder
+        values={budgetInput}
+        onChange={setBudgetInput}
+        onSubmit={handleBudgetSearch}
+        onClear={handleBudgetClear}
+        loading={loading}
+      />
+
       <AlertBanner type="error" message={error} />
       <AlertBanner type="success" message={success} />
 
       {loading ? (
         <StatePanel message="Loading events..." />
-      ) : events.length === 0 ? (
-        <StatePanel message="No upcoming events match your search." />
+      ) : displayedEvents.length === 0 ? (
+        <StatePanel
+          message={
+            activeBudget
+              ? 'No upcoming events fit your budget and group size.'
+              : 'No upcoming events match your search.'
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={handleBook} bookingId={bookingId} />
-          ))}
+          {displayedEvents.map((event) => {
+            const totalCost = activeBudget ? Number(event.ticketPrice) * activeBudget.people : null;
+            const budgetSummary = activeBudget
+              ? { totalCost, moneyLeft: activeBudget.budget - totalCost }
+              : null;
+            return (
+              <EventCard
+                key={event.id}
+                event={event}
+                onBook={handleBook}
+                bookingId={bookingId}
+                initialTickets={activeBudget ? activeBudget.people : 1}
+                budgetSummary={budgetSummary}
+              />
+            );
+          })}
         </div>
       )}
     </section>
