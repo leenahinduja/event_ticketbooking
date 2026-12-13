@@ -304,8 +304,6 @@ All category photos in `frontend/public/images/` are free-licence assets from Wi
 ### Reflection
 Strict Red-Green-Refactor TDD, pessimistic locking concurrency tests, and real HTTP integration tests caught edge cases (like fractional ticket counts and Tomcat `/error` `401` masking) early, while keeping every API and UI rule backed by automated checks. At the same time, running the app manually in the browser remained essential for catching layout issues, theme contrast details, and IDE compiler differences—going forward, adding explicit parameter names and real servlet error-dispatch tests from the start will avoid those pitfalls earlier.
 
-All AI-assisted commits include `Co-authored-by` trailers.
-
 ---
 
 ## Live Demo
