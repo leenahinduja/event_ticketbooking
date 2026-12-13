@@ -189,4 +189,70 @@ describe('My Bookings page', () => {
     expect(within(startedCard).queryByText(/starts in/i)).not.toBeInTheDocument();
     expect(within(cancelledCard).queryByText(/starts in/i)).not.toBeInTheDocument();
   });
+
+  it('copies invite message with event name, venue, date and time on confirmed future bookings and shows Copied', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      if (String(url).endsWith('/api/bookings/me')) {
+        return mockJsonResponse(200, sampleBookings);
+      }
+      return mockJsonResponse(404, { message: 'Not found' });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/bookings']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const futureCard = (await screen.findByText('Future Symphony')).closest('article');
+    const startedCard = screen.getByText('Started Gala').closest('article');
+    const cancelledCard = screen.getByText('Already Cancelled Show').closest('article');
+
+    expect(within(startedCard).queryByRole('button', { name: /invite friends/i })).not.toBeInTheDocument();
+    expect(within(cancelledCard).queryByRole('button', { name: /invite friends/i })).not.toBeInTheDocument();
+
+    await user.click(within(futureCard).getByRole('button', { name: /invite friends/i }));
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedText = writeText.mock.calls[0][0];
+    expect(copiedText).toContain('Future Symphony');
+    expect(copiedText).toContain('Grand Opera');
+    expect(copiedText).toMatch(/2027|jun/i);
+    expect(within(futureCard).getByText(/copied/i)).toBeInTheDocument();
+  });
+
+  it('shows a clear error when copying invite message fails', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error('Clipboard blocked'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      if (String(url).endsWith('/api/bookings/me')) {
+        return mockJsonResponse(200, [sampleBookings[0]]);
+      }
+      return mockJsonResponse(404, { message: 'Not found' });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/bookings']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const futureCard = (await screen.findByText('Future Symphony')).closest('article');
+    await user.click(within(futureCard).getByRole('button', { name: /invite friends/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not copy/i);
+    expect(within(futureCard).queryByText(/^copied$/i)).not.toBeInTheDocument();
+  });
 });
