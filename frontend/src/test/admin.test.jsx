@@ -132,6 +132,7 @@ describe('Admin event management', () => {
     expect(screen.getByText('Admin Concert Live')).toBeInTheDocument();
 
     // 4. Create new event 22, then delete it cleanly
+    await user.click(screen.getByRole('button', { name: /new event/i }));
     await user.type(screen.getByLabelText(/event code/i), 'EVT-NEW');
     await user.type(screen.getByLabelText(/event name/i), 'New Jazz Show');
     await user.type(screen.getByLabelText(/venue/i), 'Blue Note');
