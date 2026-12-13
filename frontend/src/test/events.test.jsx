@@ -180,7 +180,7 @@ describe('Upcoming events, search filters, and booking', () => {
     await user.clear(ticketInput);
     await user.type(ticketInput, '2');
     await user.click(within(rockCard).getByRole('button', { name: /book/i }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /confirm booking/i }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /pay ₹.*and book/i }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(/booked 2 ticket/i);
     expect(within(rockCard).getByText(/10 seats left/i)).toBeInTheDocument();
@@ -188,7 +188,7 @@ describe('Upcoming events, search filters, and booking', () => {
     await user.clear(ticketInput);
     await user.type(ticketInput, '99');
     await user.click(within(rockCard).getByRole('button', { name: /book/i }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /confirm booking/i }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /pay ₹.*and book/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/exceed available seats/i);
   });

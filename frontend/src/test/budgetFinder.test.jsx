@@ -158,7 +158,7 @@ describe('Budget finder on events page', () => {
     expect(within(cheapCard).getByLabelText(/tickets/i)).toHaveValue(3);
 
     await user.click(within(cheapCard).getByRole('button', { name: /book/i }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /confirm booking/i }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /pay ₹.*and book/i }));
     expect(await screen.findByRole('status')).toHaveTextContent(/booked 3 ticket/i);
 
     const bookCall = fetchSpy.mock.calls.find(([u]) => String(u).endsWith('/api/events/3/book'));

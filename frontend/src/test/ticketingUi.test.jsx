@@ -137,6 +137,14 @@ describe('Ticketing UI polish, photos, confirmation popup, and fixes', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('Electric Night');
     expect(dialog).toHaveTextContent('₹1500.00');
+    expect(dialog).toHaveTextContent(/demo payment, no money is charged/i);
+    expect(within(dialog).getByRole('radio', { name: /upi/i })).toBeInTheDocument();
+    const cardChoice = within(dialog).getByRole('radio', { name: /card/i });
+    expect(cardChoice).toBeInTheDocument();
+    await user.click(cardChoice);
+    expect(cardChoice).toBeChecked();
+    expect(within(dialog).queryByLabelText(/card number|cvv|upi id/i)).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Pay ₹1500.00 and book' })).toBeInTheDocument();
     expect(fetchSpy.mock.calls.filter(([u]) => String(u).includes('/book'))).toHaveLength(0);
 
     // Cancel closes without booking
@@ -146,7 +154,7 @@ describe('Ticketing UI polish, photos, confirmation popup, and fixes', () => {
 
     // Confirm submits booking
     await user.click(within(concertCard).getByRole('button', { name: /book/i }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /confirm booking/i }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Pay ₹1500.00 and book' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(/booked 2 ticket/i);
     expect(within(concertCard).getByText(/10 seats left/i)).toBeInTheDocument();
