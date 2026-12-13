@@ -43,13 +43,13 @@ public class EventController {
 
     @GetMapping("/search")
     public ResponseEntity<List<EventResponse>> searchEvents(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String venue,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
-            @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice
+            @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "venue", required = false) String venue,
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(value = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
+            @RequestParam(value = "minPrice", required = false) BigDecimal minPrice,
+            @RequestParam(value = "maxPrice", required = false) BigDecimal maxPrice
     ) {
         return ResponseEntity.ok(eventCatalogService.searchUpcoming(
                 name, venue, category, from, to, minPrice, maxPrice
@@ -65,7 +65,7 @@ public class EventController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<EventResponse> updateEvent(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody EventRequest request
     ) {
         return ResponseEntity.ok(eventCatalogService.update(id, request));
@@ -73,7 +73,7 @@ public class EventController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteEvent(@PathVariable("id") Long id) {
         eventCatalogService.remove(id);
         return ResponseEntity.noContent().build();
     }
@@ -81,7 +81,7 @@ public class EventController {
     @PostMapping("/{id}/add-seats")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<EventResponse> addSeats(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody AddSeatsRequest request
     ) {
         return ResponseEntity.ok(eventCatalogService.addSeats(id, request.seats()));

@@ -31,7 +31,7 @@ public class BookingController {
 
     @PostMapping("/events/{id}/book")
     public ResponseEntity<BookingResponse> bookEvent(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody BookEventRequest request,
             Authentication authentication
     ) {
@@ -46,7 +46,7 @@ public class BookingController {
 
     @PostMapping("/bookings/{id}/cancel")
     public ResponseEntity<BookingResponse> cancelBooking(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             Authentication authentication
     ) {
         return ResponseEntity.ok(bookingService.cancel(authentication.getName(), id));
