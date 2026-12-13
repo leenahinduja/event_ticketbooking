@@ -129,8 +129,7 @@ describe('Ticketing UI polish, photos, confirmation popup, and fixes', () => {
 
     const concertCard = (await screen.findByText('Electric Night')).closest('article');
     const ticketInput = within(concertCard).getByLabelText(/tickets/i);
-    await user.clear(ticketInput);
-    await user.type(ticketInput, '2');
+    fireEvent.change(ticketInput, { target: { value: '2' } });
     await user.click(within(concertCard).getByRole('button', { name: /book/i }));
 
     // Confirmation popup is open and API has not been called yet
