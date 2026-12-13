@@ -12,13 +12,16 @@ export default function BudgetFinder({ values, onChange, onSubmit, onClear, load
       className="rounded-2xl border border-indigo-500/25 bg-slate-900/70 p-4 sm:p-5 shadow-lg shadow-black/20"
     >
       <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-indigo-300">
-        <Wallet className="h-4 w-4" />
+        <Wallet className="h-4 w-4 shrink-0" />
         <span>Budget Finder</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        <div>
-          <label htmlFor="budget-total" className="mb-1 block text-xs font-medium text-slate-300">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <label
+            htmlFor="budget-total"
+            className="mb-1 block whitespace-nowrap text-xs font-medium text-slate-300"
+          >
             Total Budget (₹)
           </label>
           <input
@@ -32,8 +35,11 @@ export default function BudgetFinder({ values, onChange, onSubmit, onClear, load
           />
         </div>
 
-        <div>
-          <label htmlFor="budget-people" className="mb-1 block text-xs font-medium text-slate-300">
+        <div className="min-w-0">
+          <label
+            htmlFor="budget-people"
+            className="mb-1 block whitespace-nowrap text-xs font-medium text-slate-300"
+          >
             Number of People
           </label>
           <input
@@ -47,22 +53,22 @@ export default function BudgetFinder({ values, onChange, onSubmit, onClear, load
           />
         </div>
 
-        <div className="flex items-end gap-2 sm:col-span-1 lg:col-span-2">
+        <div className="flex flex-wrap items-end gap-2 sm:col-span-2 sm:flex-nowrap lg:col-span-1">
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-60"
+            className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-60 sm:flex-initial"
           >
-            <Wallet className="h-4 w-4" />
+            <Wallet className="h-4 w-4 shrink-0" />
             <span>Find Within Budget</span>
           </button>
           <button
             type="button"
             onClick={onClear}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-60"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4 shrink-0" />
             <span>Clear Budget</span>
           </button>
         </div>

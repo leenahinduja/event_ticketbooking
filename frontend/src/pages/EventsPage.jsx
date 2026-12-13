@@ -247,25 +247,22 @@ export default function EventsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-7">
-          <EventFilters
-            filters={filters}
-            onChange={setFilters}
-            onSubmit={handleSearch}
-            onReset={handleReset}
-            loading={loading}
-          />
-        </div>
-        <div className="xl:col-span-5">
-          <BudgetFinder
-            values={budgetInput}
-            onChange={setBudgetInput}
-            onSubmit={handleBudgetSearch}
-            onClear={handleBudgetClear}
-            loading={loading}
-          />
-        </div>
+      <div className="space-y-4">
+        <EventFilters
+          filters={filters}
+          onChange={setFilters}
+          onSubmit={handleSearch}
+          onReset={handleReset}
+          loading={loading}
+        />
+
+        <BudgetFinder
+          values={budgetInput}
+          onChange={setBudgetInput}
+          onSubmit={handleBudgetSearch}
+          onClear={handleBudgetClear}
+          loading={loading}
+        />
       </div>
 
       {showHomeDiscovery && (
