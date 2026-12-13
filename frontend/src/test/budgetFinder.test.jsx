@@ -188,4 +188,24 @@ describe('Budget finder on events page', () => {
     expect(screen.getByLabelText(/total budget/i)).toHaveValue('');
     expect(screen.getByLabelText(/number of people/i)).toHaveValue('');
   });
+
+  it('uses a non-wrapping full-width responsive layout for labels and buttons', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => mockJsonResponse(200, budgetEvents));
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Expensive VIP Gala');
+
+    expect(screen.getByText(/total budget/i)).toHaveClass('whitespace-nowrap');
+    expect(screen.getByText(/number of people/i)).toHaveClass('whitespace-nowrap');
+    expect(screen.getByRole('button', { name: /find within budget/i })).toHaveClass('whitespace-nowrap');
+    expect(screen.getByRole('button', { name: /clear budget/i })).toHaveClass('whitespace-nowrap');
+
+    const budgetForm = screen.getByLabelText(/total budget/i).closest('form');
+    expect(budgetForm.parentElement).not.toHaveClass('xl:col-span-5');
+  });
 });
