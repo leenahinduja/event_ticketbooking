@@ -1,5 +1,6 @@
 package com.ticketbooking.backend.dto;
 
+import com.ticketbooking.backend.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -9,6 +10,8 @@ public record LoginRequest(
         String email,
 
         @NotBlank(message = "Password is required")
-        String password
+        String password,
+
+        Role accountType
 ) {
 }

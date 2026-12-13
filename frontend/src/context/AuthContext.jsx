@@ -27,6 +27,12 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify(credentials),
     });
+    if (credentials.accountType && data?.user?.role && data.user.role !== credentials.accountType) {
+      const expectedTab = data.user.role === 'ADMIN' ? 'Admin' : 'User';
+      throw new Error(
+        `This account is registered as ${data.user.role}. Please sign in on the ${expectedTab} tab.`
+      );
+    }
     saveStoredAuth(data);
     setAuth(data);
     return data;

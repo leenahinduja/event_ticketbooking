@@ -35,18 +35,20 @@ export default function Navbar() {
             {isAdmin && (
               <NavLink to="/admin" className={linkClass}>
                 <ShieldCheck className="h-4 w-4" />
-                <span>Admin</span>
+                <span>Admin Dashboard</span>
               </NavLink>
             )}
           </nav>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs">
             <span className="font-medium text-slate-200">{user?.name}</span>
-            <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 font-semibold text-indigo-300">
-              {user?.role}
-            </span>
+            {isAdmin && (
+              <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 font-semibold text-indigo-300">
+                Admin
+              </span>
+            )}
           </div>
           <button
             type="button"

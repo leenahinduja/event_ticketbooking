@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Ticket } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { AlertBanner } from '../components/Feedback.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function AuthPage() {
   const { login, register } = useAuth();
+  const navigate = useNavigate();
+  const [accountType, setAccountType] = useState('USER');
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -19,16 +22,20 @@ export default function AuthPage() {
     setError('');
   }
 
+  function switchAccountType(nextType) {
+    setAccountType(nextType);
+    setError('');
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      if (isRegister) {
-        await register({ name, email, password });
-      } else {
-        await login({ email, password });
-      }
+      const data = isRegister
+        ? await register({ name, email, password, accountType })
+        : await login({ email, password, accountType });
+      navigate(data?.user?.role === 'ADMIN' ? '/admin' : '/', { replace: true });
     } catch (err) {
       setError(err.message || 'Authentication failed');
     } finally {
@@ -49,6 +56,39 @@ export default function AuthPage() {
               {isRegister ? 'Create Account' : 'Sign In'}
             </h1>
           </div>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Account type"
+          className="mb-5 grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-950/80 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={accountType === 'USER'}
+            onClick={() => switchAccountType('USER')}
+            className={`rounded-lg py-2 text-sm font-semibold transition ${
+              accountType === 'USER'
+                ? 'bg-indigo-600 text-white shadow'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            User
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={accountType === 'ADMIN'}
+            onClick={() => switchAccountType('ADMIN')}
+            className={`rounded-lg py-2 text-sm font-semibold transition ${
+              accountType === 'ADMIN'
+                ? 'bg-indigo-600 text-white shadow'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Admin
+          </button>
         </div>
 
         <div className="mb-4">

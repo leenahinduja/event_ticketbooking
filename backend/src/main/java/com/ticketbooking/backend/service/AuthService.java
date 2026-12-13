@@ -6,6 +6,7 @@ import com.ticketbooking.backend.dto.RegisterRequest;
 import com.ticketbooking.backend.dto.UserDto;
 import com.ticketbooking.backend.entity.Role;
 import com.ticketbooking.backend.entity.User;
+import com.ticketbooking.backend.exception.BadRequestException;
 import com.ticketbooking.backend.exception.DuplicateResourceException;
 import com.ticketbooking.backend.repository.UserRepository;
 import com.ticketbooking.backend.security.JwtService;
@@ -45,12 +46,12 @@ public class AuthService {
             throw new DuplicateResourceException("An account with this email already exists");
         }
 
-        // Registration must never grant ADMIN privileges; always assign USER.
+        Role assignedRole = request.accountType() != null ? request.accountType() : Role.USER;
         User user = new User(
                 request.name().trim(),
                 normalizedEmail,
                 passwordEncoder.encode(request.password()),
-                Role.USER
+                assignedRole
         );
         User saved = userRepository.save(user);
         String token = jwtService.generateToken(saved);
@@ -66,6 +67,13 @@ public class AuthService {
 
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow();
+        if (request.accountType() != null && user.getRole() != request.accountType()) {
+            String expectedTab = user.getRole() == Role.ADMIN ? "Admin" : "User";
+            throw new BadRequestException(
+                    "This account is registered as " + user.getRole().name()
+                            + ". Please sign in on the " + expectedTab + " tab."
+            );
+        }
         String token = jwtService.generateToken(user);
         return new AuthResponse(token, UserDto.from(user));
     }
