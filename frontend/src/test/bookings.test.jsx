@@ -154,4 +154,39 @@ describe('My Bookings page', () => {
     await user.click(await screen.findByRole('button', { name: /cancel/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/after the event has started/i);
   });
+
+  it('shows countdown on confirmed future bookings (days/hours or minutes under 1h) and hides it on started or cancelled bookings', async () => {
+    const twoDaysFiveHours = new Date(Date.now() + ((2 * 24 + 5) * 60 + 10) * 60_000).toISOString();
+    const thirtyFiveMinutes = new Date(Date.now() + 35 * 60_000 + 20_000).toISOString();
+
+    const countdownBookings = [
+      { ...sampleBookings[0], id: 201, eventName: 'Days Away Concert', eventDateTime: twoDaysFiveHours },
+      { ...sampleBookings[0], id: 202, eventName: 'Soon Comedy Show', eventDateTime: thirtyFiveMinutes },
+      { ...sampleBookings[1], id: 203, eventName: 'Started Gala' },
+      { ...sampleBookings[2], id: 204, eventName: 'Already Cancelled Show' },
+    ];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      if (String(url).endsWith('/api/bookings/me')) {
+        return mockJsonResponse(200, countdownBookings);
+      }
+      return mockJsonResponse(404, { message: 'Not found' });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/bookings']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const daysCard = (await screen.findByText('Days Away Concert')).closest('article');
+    const soonCard = screen.getByText('Soon Comedy Show').closest('article');
+    const startedCard = screen.getByText('Started Gala').closest('article');
+    const cancelledCard = screen.getByText('Already Cancelled Show').closest('article');
+
+    expect(within(daysCard).getByText('Starts in 2 days 5 hours')).toBeInTheDocument();
+    expect(within(soonCard).getByText('Starts in 35 minutes')).toBeInTheDocument();
+    expect(within(startedCard).queryByText(/starts in/i)).not.toBeInTheDocument();
+    expect(within(cancelledCard).queryByText(/starts in/i)).not.toBeInTheDocument();
+  });
 });
